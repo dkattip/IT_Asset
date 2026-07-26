@@ -1,0 +1,8 @@
+{
+    "name": "innovationsit/it-asset-management",
+    "description": "IT Asset Management System",
+    "type": "project",
+    "require": {
+        "php": ">=8.0"
+    }
+}

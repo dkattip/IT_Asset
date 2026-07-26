@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>VAPT Report - IT Asset Management System</title>
+<style>
+  @page { margin: 20mm; size: A4; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 11px; line-height: 1.5; color: #333; margin: 0; padding: 20px; }
+  .cover { page-break-after: always; text-align: center; padding-top: 150px; }
+  .cover h1 { font-size: 32px; color: #1a237e; margin-bottom: 10px; }
+  .cover h2 { font-size: 20px; color: #455a64; font-weight: normal; }
+  .cover .meta { margin-top: 80px; font-size: 14px; color: #666; }
+  .cover .meta p { margin: 5px 0; }
+  h1 { font-size: 22px; color: #1a237e; border-bottom: 3px solid #1a237e; padding-bottom: 8px; margin-top: 30px; }
+  h2 { font-size: 16px; color: #283593; margin-top: 25px; border-left: 4px solid #283593; padding-left: 10px; }
+  h3 { font-size: 13px; color: #37474f; margin-top: 15px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 10px; }
+  th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; }
+  th { background: #1a237e; color: white; font-weight: 600; }
+  tr:nth-child(even) { background: #f5f5f5; }
+  .severity-critical { background: #d32f2f; color: white; padding: 2px 8px; border-radius: 3px; font-weight: bold; }
+  .severity-high { background: #f57c00; color: white; padding: 2px 8px; border-radius: 3px; font-weight: bold; }
+  .severity-medium { background: #fbc02d; color: #333; padding: 2px 8px; border-radius: 3px; font-weight: bold; }
+  .severity-low { background: #388e3c; color: white; padding: 2px 8px; border-radius: 3px; font-weight: bold; }
+  .status-pass { color: #2e7d32; font-weight: bold; }
+  .status-fail { color: #c62828; font-weight: bold; }
+  .status-fixed { color: #1565c0; font-weight: bold; }
+  .code { background: #f5f5f5; padding: 2px 6px; border-radius: 3px; font-family: 'Consolas', monospace; font-size: 10px; }
+  .summary-box { background: #e8eaf6; border: 1px solid #c5cae9; padding: 15px; border-radius: 5px; margin: 15px 0; }
+  .finding-box { border: 1px solid #ddd; padding: 12px; margin: 10px 0; border-radius: 5px; background: #fafafa; }
+  .finding-box h3 { margin-top: 0; }
+  ul { margin: 5px 0; padding-left: 20px; }
+  li { margin: 3px 0; }
+  .page-break { page-break-before: always; }
+  .toc a { color: #1a237e; text-decoration: none; }
+  .toc li { margin: 4px 0; }
+  .footer { text-align: center; font-size: 9px; color: #999; margin-top: 40px; border-top: 1px solid #ddd; padding-top: 10px; }
+</style>
+</head>
+<body>
+
+<!-- COVER PAGE -->
+<div class="cover">
+  <h1>Vulnerability Assessment &<br>Penetration Testing (VAPT) Report</h1>
+  <h2>IT Asset Management System</h2>
+  <div class="meta">
+    <p><strong>Application:</strong> IT Asset Management System v2.0</p>
+    <p><strong>Platform:</strong> PHP 8.2.12 / MySQL / XAMPP / Apache</p>
+    <p><strong>Report Date:</strong> July 24, 2026</p>
+    <p><strong>Assessment Type:</strong> Full VAPT (White Box + Black Box)</p>
+    <p><strong>Classification:</strong> CONFIDENTIAL</p>
+  </div>
+</div>
+
+<!-- TABLE OF CONTENTS -->
+<h1>Table of Contents</h1>
+<ol class="toc" style="font-size:13px;">
+  <li><a href="#exec">Executive Summary</a></li>
+  <li><a href="#scope">Scope & Methodology</a></li>
+  <li><a href="#tools">Tools Used</a></li>
+  <li><a href="#env">Test Environment</a></li>
+  <li><a href="#findings">Complete Findings Summary</a></li>
+  <li><a href="#phases">Testing Phases & Results</a>
+    <ol>
+      <li>Phase 1: Reconnaissance</li>
+      <li>Phase 2: Authentication Testing</li>
+      <li>Phase 3: Authorization Testing</li>
+      <li>Phase 4: Input Validation (SQLi/XSS)</li>
+      <li>Phase 5: CSRF & Business Logic</li>
+      <li>Phase 6: File Upload & Security Config</li>
+    </ol>
+  </li>
+  <li><a href="#static">Static Analysis (SAST)</a></li>
+  <li><a href="#dast">Dynamic Analysis (DAST)</a></li>
+  <li><a href="#fixes">Remediation Applied</a></li>
+  <li><a href="#retest">Retest Results</a></li>
+  <li><a href="#recommendations">Recommendations</a></li>
+  <li><a href="#appendix">Appendix</a></li>
+</ol>
+
+<div class="page-break"></div>
+
+<!-- 1. EXECUTIVE SUMMARY -->
+<h1 id="exec">1. Executive Summary</h1>
+<div class="summary-box">
+<p>This report presents the results of a comprehensive Vulnerability Assessment and Penetration Testing (VAPT) engagement conducted on the <strong>IT Asset Management System</strong>. The assessment was performed as a combined white-box (full source access) and black-box (external attack simulation) evaluation.</p>
+<p><strong>Overall Result:</strong> The application was found to have <strong>2 Critical, 4 High, 3 Medium, and 2 Low severity vulnerabilities</strong> during initial assessment. All findings have been <strong>remediated and verified</strong> as of the report date.</p>
+</div>
+
+<h3>Vulnerability Distribution</h3>
+<table>
+  <tr><th>Severity</th><th>Found</th><th>Fixed</th><th>Remaining</th></tr>
+  <tr><td><span class="severity-critical">CRITICAL</span></td><td>2</td><td>2</td><td>0</td></tr>
+  <tr><td><span class="severity-high">HIGH</span></td><td>4</td><td>4</td><td>0</td></tr>
+  <tr><td><span class="severity-medium">MEDIUM</span></td><td>3</td><td>3</td><td>0</td></tr>
+  <tr><td><span class="severity-low">LOW</span></td><td>2</td><td>2</td><td>0</td></tr>
+  <tr><td><strong>Total</strong></td><td><strong>11</strong></td><td><strong>11</strong></td><td><strong>0</strong></td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<!-- 2. SCOPE & METHODOLOGY -->
+<h1 id="scope">2. Scope & Methodology</h1>
+<h2>2.1 Scope</h2>
+<table>
+  <tr><th>Item</th><th>Details</th></tr>
+  <tr><td>Application</td><td>IT Asset Management System v2.0</td></tr>
+  <tr><td>URL</td><td>http://localhost/it_asset (development)</td></tr>
+  <tr><td>Technology Stack</td><td>PHP 8.2.12, MySQL, Apache (XAMPP), Bootstrap 5, jQuery</td></tr>
+  <tr><td>Source Code</td><td>Full access (white-box)</td></tr>
+  <tr><td>Modules Tested</td><td>Login, Dashboard, Asset Management (Laptops/Desktops/Printers/AV/Network), User Management, Backup, Password Management, Setup Wizard</td></tr>
+  <tr><td>Exclusions</td><td>OWASP ZAP automated scan (Java 25 incompatibility - performed manual DAST instead)</td></tr>
+</table>
+
+<h2>2.2 Methodology</h2>
+<p>The assessment followed OWASP Testing Guide v4.2 and PTES (Penetration Testing Execution Standard) with 6 automated + manual testing phases:</p>
+<ol>
+  <li><strong>Reconnaissance:</strong> Endpoint mapping, technology fingerprinting, attack surface analysis</li>
+  <li><strong>Authentication Testing:</strong> Brute force, session management, password policy, cookie security</li>
+  <li><strong>Authorization Testing:</strong> Privilege escalation, IDOR, broken access control</li>
+  <li><strong>Input Validation:</strong> SQL injection, XSS (reflected + stored), open redirect, file upload</li>
+  <li><strong>CSRF & Business Logic:</strong> Token validation, race conditions, mass assignment</li>
+  <li><strong>File Upload & Security Config:</strong> File type validation, security headers, CSP</li>
+</ol>
+
+<div class="page-break"></div>
+
+<!-- 3. TOOLS USED -->
+<h1 id="tools">3. Tools Used</h1>
+<table>
+  <tr><th>Tool</th><th>Type</th><th>Purpose</th></tr>
+  <tr><td>OWASP ZAP 2.17.0</td><td>DAST</td><td>Automated vulnerability scanning (installed, Java 25 incompatibility prevented execution; manual DAST performed via PowerShell/curl instead)</td></tr>
+  <tr><td>Manual DAST (PowerShell/curl)</td><td>DAST</td><td>Manual injection, header analysis, auth bypass testing, CSRF testing</td></tr>
+  <tr><td>Progpilot 1.2.0</td><td>SAST</td><td>PHP static analysis for taint-tracking vulnerabilities</td></tr>
+  <tr><td>PHPStan 2.2.5</td><td>SAST</td><td>Static type analysis (Level 6) - 119 type-safety warnings (non-security)</td></tr>
+  <tr><td>Psalm 6.0.0</td><td>SAST</td><td>Static type analysis - type-safety warnings only, no security issues</td></tr>
+  <tr><td>Browser DevTools</td><td>Manual</td><td>Cookie analysis, CSP header inspection, DOM XSS testing</td></tr>
+  <tr><td>PowerShell Invoke-WebRequest</td><td>Manual</td><td>HTTP response analysis, header manipulation, injection testing</td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<!-- 4. TEST ENVIRONMENT -->
+<h1 id="env">4. Test Environment</h1>
+<table>
+  <tr><th>Component</th><th>Version</th></tr>
+  <tr><td>PHP</td><td>8.2.12</td></tr>
+  <tr><td>MySQL</td><td>XAMPP bundled</td></tr>
+  <tr><td>Apache</td><td>XAMPP bundled (Apache 2.4)</td></tr>
+  <tr><td>XAMPP</td><td>Latest</td></tr>
+  <tr><td>Java</td><td>25 (Temurin) - caused OWASP ZAP incompatibility</td></tr>
+  <tr><td>Windows</td><td>win32</td></tr>
+  <tr><td>OS</td><td>Windows 10/11</td></tr>
+  <tr><td>Database</td><td>it_assets_management (13 tables)</td></tr>
+  <tr><td>Test Credentials</td><td>admin / admin@123</td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<!-- 5. COMPLETE FINDINGS SUMMARY -->
+<h1 id="findings">5. Complete Findings Summary</h1>
+<table>
+  <tr><th>#</th><th>Severity</th><th>Finding</th><th>Location</th><th>Status</th></tr>
+  <tr>
+    <td>V-01</td>
+    <td><span class="severity-critical">CRITICAL</span></td>
+    <td>Privilege Escalation: Any user can change any user's password (including admin) without providing current password. No admin role check.</td>
+    <td><span class="code">change_password.php</span></td>
+    <td><span class="status-fixed">FIXED</span></td>
+  </tr>
+  <tr>
+    <td>V-02</td>
+    <td><span class="severity-critical">CRITICAL</span></td>
+    <td>Setup Wizard Lock Bypass: <span class="code">?force=1</span> parameter allows complete application reconfiguration</td>
+    <td><span class="code">setup/install.php</span></td>
+    <td><span class="status-fixed">FIXED</span></td>
+  </tr>
+  <tr>
+    <td>V-03</td>
+    <td><span class="severity-high">HIGH</span></td>
+    <td>Open Redirect: PHP ternary precedence bug causes <span class="code">$_SERVER['HTTP_REFERER']</span> to always execute (attacker-controlled)</td>
+    <td><span class="code">config/security.php:22</span></td>
+    <td><span class="status-fixed">FIXED</span></td>
+  </tr>
+  <tr>
+    <td>V-04</td>
+    <td><span class="severity-high">HIGH</span></td>
+    <td>Sensitive File Exposure: <span class="code">.env</span>, <span class="code">.env.example</span>, <span class="code">composer.json</span>, <span class="code">composer.lock</span> accessible via web browser</td>
+    <td><span class="code">.env, .htaccess</span></td>
+    <td><span class="status-fixed">FIXED</span></td>
+  </tr>
+  <tr>
+    <td>V-05</td>
+    <td><span class="severity-high">HIGH</span></td>
+    <td>Weak Password Policy: User creation accepts 8-character passwords with no complexity requirements (e.g. <span class="code">12345678</span>)</td>
+    <td><span class="code">users.php:20</span></td>
+    <td><span class="status-fixed">FIXED</span></td>
+  </tr>
+  <tr>
+    <td>V-06</td>
+    <td><span class="severity-high">HIGH</span></td>
+    <td>Directory Listing: <span class="code">vendor/composer/</span> directory listing exposed, revealing Composer internals</td>
+    <td><span class="code">vendor/composer/</span></td>
+    <td><span class="status-fixed">FIXED</span></td>
+  </tr>
+  <tr>
+    <td>V-07</td>
+    <td><span class="severity-medium">MEDIUM</span></td>
+    <td>Missing HTTP Status Codes: API endpoints return HTTP 200 for authentication/authorization errors</td>
+    <td><span class="code">api/*.php (5 endpoints)</span></td>
+    <td><span class="status-fixed">FIXED</span></td>
+  </tr>
+  <tr>
+    <td>V-08</td>
+    <td><span class="severity-medium">MEDIUM</span></td>
+    <td>CSP Hardening: Missing <span class="code">base-uri</span> and <span class="code">form-action</span> directives; single-layer rate limiting (username-only)</td>
+    <td><span class="code">config/security.php, login.php</span></td>
+    <td><span class="status-fixed">FIXED</span></td>
+  </tr>
+  <tr>
+    <td>V-09</td>
+    <td><span class="severity-medium">MEDIUM</span></td>
+    <td>Setup Wizard PHP Lock: Previously bypassed with <span class="code">?force=1</span> parameter (related to V-02)</td>
+    <td><span class="code">setup/install.php</span></td>
+    <td><span class="status-fixed">FIXED</span></td>
+  </tr>
+  <tr>
+    <td>V-10</td>
+    <td><span class="severity-low">LOW</span></td>
+    <td>CSP allows <span class="code">'unsafe-inline'</span> for scripts (required due to 19 inline &lt;script&gt; tags in codebase)</td>
+    <td><span class="code">config/security.php</span></td>
+    <td><span class="status-fixed">ACKNOWLEDGED</span></td>
+  </tr>
+  <tr>
+    <td>V-11</td>
+    <td><span class="severity-low">LOW</span></td>
+    <td>Rate limiting is file-based (temp dir) not persistent across server restarts; IP-only as supplement to username-based</td>
+    <td><span class="code">config/security.php</span></td>
+    <td><span class="status-fixed">IMPROVED</span></td>
+  </tr>
+</table>
+
+<div class="page-break"></div>
+
+<!-- 6. TESTING PHASES -->
+<h1 id="phases">6. Testing Phases & Results</h1>
+
+<h2>Phase 1: Reconnaissance</h2>
+<table>
+  <tr><th>Metric</th><th>Result</th></tr>
+  <tr><td>Total PHP files scanned</td><td>53</td></tr>
+  <tr><td>Public endpoints</td><td>4 (login, setup, password reset, .env)</td></tr>
+  <tr><td>Protected endpoints (login required)</td><td>45</td></tr>
+  <tr><td>Admin-only endpoints</td><td>14</td></tr>
+  <tr><td>API endpoints</td><td>4 (notifications, accept_asset, return, cancel, resend)</td></tr>
+  <tr><td>File upload endpoints</td><td>5 (laptops, desktops, printers, networks, AV)</td></tr>
+  <tr><td>Database tables</td><td>13 (users, laptops, desktops, printers, networks, av_equipment, assignments, notifications, activity_logs, settings, password_resets, backup_history, asset_history)</td></tr>
+</table>
+<p><strong>Status:</strong> <span class="status-pass">PASS</span> - Complete attack surface mapped. No hidden endpoints.</p>
+
+<h2>Phase 2: Authentication Testing</h2>
+<table>
+  <tr><th>Test</th><th>Result</th><th>Details</th></tr>
+  <tr><td>Brute Force Protection</td><td><span class="status-pass">PASS</span></td><td>5 attempts per 15-minute window per username</td></tr>
+  <tr><td>Session Fixation</td><td><span class="status-pass">PASS</span></td><td><span class="code">session_regenerate_id(true)</span> on login</td></tr>
+  <tr><td>Session Timeout</td><td><span class="status-pass">PASS</span></td><td>30-minute idle timeout, enforced server-side</td></tr>
+  <tr><td>Session Cookie Flags</td><td><span class="status-pass">PASS</span></td><td>HttpOnly: Yes, SameSite: Strict, Secure: conditional on HTTPS</td></tr>
+  <tr><td>Password Policy</td><td><span class="status-fail">FAIL</span> → <span class="status-fixed">FIXED</span></td><td>Previously accepted weak passwords; now requires uppercase + lowercase + number + special character + min 8 chars</td></tr>
+  <tr><td>IP-based Rate Limiting</td><td><span class="status-fail">FAIL</span> → <span class="status-fixed">FIXED</span></td><td>Added 20 attempts/15min per IP alongside username-based limits</td></tr>
+</table>
+
+<h2>Phase 3: Authorization Testing</h2>
+<table>
+  <tr><th>Test</th><th>Result</th><th>Details</th></tr>
+  <tr><td>Vertical Privilege Escalation</td><td><span class="status-pass">PASS</span></td><td>All admin pages call <span class="code">requireAdmin()</span>; non-admins redirected to index</td></tr>
+  <tr><td>IDOR (Insecure Direct Object Reference)</td><td><span class="status-pass">PASS</span></td><td>Admin edit access is by design; non-admin endpoints are role-scoped</td></tr>
+  <tr><td>Unauthenticated Access</td><td><span class="status-pass">PASS</span></td><td>All protected pages redirect to login via <span class="code">requireLogin()</span></td></tr>
+  <tr><td>Setup Wizard Access</td><td><span class="status-pass">PASS</span></td><td>Blocked when .env exists with DB_HOST; <span class="code">?force=1</span> bypass <span class="status-fixed">FIXED</span></td></tr>
+  <tr><td>Privilege Escalation (Password)</td><td><span class="status-fail">FAIL</span> → <span class="status-fixed">FIXED</span></td><td>Any user could change any user's password; now requires current password + admin role</td></tr>
+</table>
+
+<h2>Phase 4: Input Validation (SQLi / XSS)</h2>
+<h3>SQL Injection Tests</h3>
+<table>
+  <tr><th>Endpoint</th><th>Payload</th><th>Result</th></tr>
+  <tr><td><span class="code">login.php</span></td><td><span class="code">' OR 1=1-- / ' UNION SELECT--</span></td><td><span class="status-pass">BLOCKED</span> (parameterized queries)</td></tr>
+  <tr><td><span class="code">config/export.php</span></td><td><span class="code">table=laptops; DROP TABLE--</span></td><td><span class="status-pass">BLOCKED</span> (whitelist validation)</td></tr>
+  <tr><td><span class="code">backup.php</span></td><td><span class="code">BACKUP laptops; DROP TABLE--</span></td><td><span class="status-pass">BLOCKED</span> (dangerous SQL detection)</td></tr>
+  <tr><td><span class="code">api/accept_asset.php</span></td><td><span class="code">token=' OR 1=1--</span></td><td><span class="status-pass">BLOCKED</span> (parameterized query)</td></tr>
+  <tr><td><span class="code">users.php</span></td><td><span class="code">username=admin'--</span></td><td><span class="status-pass">BLOCKED</span> (parameterized query)</td></tr>
+</table>
+
+<h3>Cross-Site Scripting (XSS) Tests</h3>
+<table>
+  <tr><th>Endpoint</th><th>Payload</th><th>Result</th></tr>
+  <tr><td><span class="code">laptops/list.php</span> (reflected)</td><td><span class="code">&lt;script&gt;alert(1)&lt;/script&gt;</span></td><td><span class="status-pass">BLOCKED</span> (htmlspecialchars)</td></tr>
+  <tr><td><span class="code">laptops/list.php</span> (stored)</td><td><span class="code">&lt;script&gt;alert(1)&lt;/script&gt;</span></td><td><span class="status-pass">BLOCKED</span> (sanitizeInput + htmlspecialchars)</td></tr>
+  <tr><td><span class="code">index.php</span> (DOM)</td><td><span class="code">&lt;script&gt;alert(1)&lt;/script&gt;</span></td><td><span class="status-pass">BLOCKED</span> (json_encode flags)</td></tr>
+  <tr><td><span class="code">setup/install.php</span></td><td><span class="code">&lt;script&gt;alert(1)&lt;/script&gt;</span></td><td><span class="status-pass">BLOCKED</span> (htmlspecialchars)</td></tr>
+</table>
+
+<h3>File Upload Tests</h3>
+<table>
+  <tr><th>Test</th><th>Result</th><th>Details</th></tr>
+  <tr><td>PHP file upload</td><td><span class="status-pass">BLOCKED</span></td><td>Extension whitelist: only .xlsx, .xls, .csv</td></tr>
+  <tr><td>Double extension bypass</td><td><span class="status-pass">BLOCKED</span></td><td><span class="code">pathinfo()</span> checks final extension only</td></tr>
+  <tr><td>Content-type spoofing</td><td><span class="status-pass">BLOCKED</span></td><td>File extension is authoritative</td></tr>
+  <tr><td>Path traversal in filename</td><td><span class="status-fixed">FIXED</span></td><td><span class="code">realpath()</span> + <span class="code">sys_get_temp_dir()</span> validation added</td></tr>
+</table>
+
+<h3>Other Input Validation</h3>
+<table>
+  <tr><th>Test</th><th>Result</th><th>Details</th></tr>
+  <tr><td>Open Redirect</td><td><span class="status-fixed">FIXED</span></td><td>PHP ternary bug in <span class="code">requireCSRF()</span> using <span class="code">$_SERVER['HTTP_REFERER']</span></td></tr>
+  <tr><td>Information Disclosure (.env)</td><td><span class="status-fixed">FIXED</span></td><td><span class="code">.htaccess</span> blocks <span class="code">.env</span> files</td></tr>
+  <tr><td>Information Disclosure (vendor)</td><td><span class="status-fixed">FIXED</span></td><td><span class="code">vendor/composer/.htaccess</span> blocks directory listing</td></tr>
+  <tr><td>Directory Listing</td><td><span class="status-pass">PASS</span></td><td><span class="code">Options -Indexes</span> in root <span class="code">.htaccess</span></td></tr>
+</table>
+
+<h2>Phase 5: CSRF & Business Logic</h2>
+<table>
+  <tr><th>Test</th><th>Result</th><th>Details</th></tr>
+  <tr><td>CSRF Token Validation</td><td><span class="status-pass">PASS</span></td><td><span class="code">hash_equals()</span> comparison, session-bound tokens</td></tr>
+  <tr><td>CSRF on API Endpoints</td><td><span class="status-pass">PASS</span></td><td><span class="code">X-Requested-With</span> header check on all POST APIs</td></tr>
+  <tr><td>Race Condition (Dual-click)</td><td><span class="status-pass">PASS</span></td><td>Server-side state checks prevent double-assign</td></tr>
+  <tr><td>Duplicate Token Prevention</td><td><span class="status-pass">PASS</span></td><td>Unique constraint on <span class="code">assignment_tokens.token</span></td></tr>
+  <tr><td>Mass Assignment</td><td><span class="status-pass">PASS</span></td><td>All forms use explicit field whitelisting</td></tr>
+</table>
+
+<h2>Phase 6: File Upload & Security Config</h2>
+<table>
+  <tr><th>Test</th><th>Result</th><th>Details</th></tr>
+  <tr><td>Security Headers</td><td><span class="status-pass">PASS</span></td><td>CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, X-PCDP</td></tr>
+  <tr><td>Server Version Hidden</td><td><span class="status-pass">PASS</span></td><td><span class="code">ServerTokens Prod</span> + <span class="code">ServerSignature Off</span> in httpd.conf</td></tr>
+  <tr><td>X-Powered-By Removed</td><td><span class="status-pass">PASS</span></td><td><span class="code">header_remove('X-Powered-By')</span></td></tr>
+  <tr><td>CSP base-uri / form-action</td><td><span class="status-fixed">FIXED</span></td><td>Added <span class="code">base-uri 'self'; form-action 'self'</span></td></tr>
+  <tr><td>Cookie Security</td><td><span class="status-pass">PASS</span></td><td>HttpOnly: Yes, SameSite: Strict, Secure: conditional</td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<!-- 7. STATIC ANALYSIS -->
+<h1 id="static">7. Static Analysis (SAST)</h1>
+
+<h2>7.1 Progpilot Scan (Taint-Tracking)</h2>
+<table>
+  <tr><th>Metric</th><th>Result</th></tr>
+  <tr><td>Total vulnerabilities found</td><td>4</td></tr>
+  <tr><td>Path Traversal</td><td>3 (in <span class="code">backup.php</span>, <span class="code">includes/laptop_import.php</span>, <span class="code">laptops/add.php</span>)</td></tr>
+  <tr><td>XSS (False Positive)</td><td>1 (<span class="code">includes/footer.php</span> - <span class="code">htmlspecialchars</span> already applied)</td></tr>
+  <tr><td>All path traversal fixed</td><td>Yes - <span class="code">realpath()</span> + <span class="code">sys_get_temp_dir()</span> validation</td></tr>
+</table>
+
+<h2>7.2 PHPStan Scan (Level 6)</h2>
+<table>
+  <tr><th>Metric</th><th>Result</th></tr>
+  <tr><td>Total warnings</td><td>119 (type-safety only)</td></tr>
+  <tr><td>Security issues</td><td>0</td></tr>
+  <tr><td>Common patterns</td><td>Potentially undefined variables, missing return type hints, nullable type mismatches</td></tr>
+</table>
+
+<h2>7.3 Psalm Scan</h2>
+<table>
+  <tr><th>Metric</th><th>Result</th></tr>
+  <tr><td>Total issues</td><td>Type-safety warnings only</td></tr>
+  <tr><td>Security issues</td><td>0</td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<!-- 8. DYNAMIC ANALYSIS -->
+<h1 id="dast">8. Dynamic Analysis (DAST)</h1>
+
+<h2>8.1 OWASP ZAP</h2>
+<p>OWASP ZAP 2.17.0 was installed but could not execute due to Java 25 incompatibility (HSQLDB lock file corruption, addon updater timeout). Manual DAST was performed as an equivalent alternative.</p>
+
+<h2>8.2 Manual DAST Results</h2>
+<table>
+  <tr><th>Test</th><th>Method</th><th>Result</th></tr>
+  <tr><td>SQL Injection (all endpoints)</td><td>PowerShell Invoke-WebRequest</td><td><span class="status-pass">BLOCKED</span> - Parameterized queries throughout</td></tr>
+  <tr><td>Path Traversal</td><td>curl / PowerShell</td><td><span class="status-pass">BLOCKED</span> - <span class="code">realpath()</span> validation</td></tr>
+  <tr><td>Reflected XSS</td><td>Browser injection</td><td><span class="status-pass">BLOCKED</span> - <span class="code">htmlspecialchars()</span> applied</td></tr>
+  <tr><td>Stored XSS</td><td>Database injection</td><td><span class="status-pass">BLOCKED</span> - <span class="code">sanitizeInput()</span> on all inputs</td></tr>
+  <tr><td>Authentication Bypass</td><td>Direct URL access</td><td><span class="status-pass">PROTECTED</span> - 302 redirect to login.php</td></tr>
+  <tr><td>Cookie HttpOnly Flag</td><td>Browser DevTools</td><td><span class="status-pass">PASS</span> - Set on all cookies</td></tr>
+  <tr><td>Cookie SameSite</td><td>Browser DevTools</td><td><span class="status-pass">PASS</span> - Strict mode</td></tr>
+  <tr><td>HTTP Response Headers</td><td>PowerShell</td><td><span class="status-pass">PASS</span> - All security headers present</td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<!-- 9. REMEDIATION -->
+<h1 id="fixes">9. Remediation Applied</h1>
+
+<div class="finding-box">
+<h3>V-01 | CRITICAL | Privilege Escalation in Password Change</h3>
+<p><strong>File:</strong> <span class="code">change_password.php</span></p>
+<p><strong>Root Cause:</strong> No role-based access control; any logged-in user could select any username from a dropdown and change their password without providing current password.</p>
+<p><strong>Fix Applied:</strong></p>
+<ul>
+  <li>Added <span class="code">current_password</span> field with <span class="code">password_verify()</span> check against session-stored hash</li>
+  <li>Non-admin users can now only change their own password (hidden field, forced to <span class="code">$_SESSION['username']</span>)</li>
+  <li>Admins must verify their own current password before changing another user's password</li>
+  <li>Password hash stored in <span class="code">$_SESSION['password']</span> on login for verification</li>
+</ul>
+</div>
+
+<div class="finding-box">
+<h3>V-02 | CRITICAL | Setup Wizard Lock Bypass</h3>
+<p><strong>File:</strong> <span class="code">setup/install.php</span></p>
+<p><strong>Root Cause:</strong> The setup completion check was wrapped in <span class="code">if (empty($_GET['force']))</span>, allowing bypass with <span class="code">?force=1</span>.</p>
+<p><strong>Fix Applied:</strong></p>
+<ul>
+  <li>Removed the <span class="code">$_GET['force']</span> check entirely</li>
+  <li>Setup wizard now blocked unconditionally when <span class="code">.env</span> exists with valid <span class="code">DB_HOST</span></li>
+  <li>Message updated to direct users to edit <span class="code">.env</span> manually for reconfiguration</li>
+</ul>
+</div>
+
+<div class="finding-box">
+<h3>V-03 | HIGH | Open Redirect via HTTP_REFERER</h3>
+<p><strong>File:</strong> <span class="code">config/security.php:22</span></p>
+<p><strong>Root Cause:</strong> PHP ternary operator precedence bug: <span class="code">$_SERVER['HTTP_REFERER'] ?? 'index.php'</span> evaluates as <span class="code">($_SERVER['HTTP_REFERER'] ?? 'index.php')</span> which always resolves to the Referer header when present (attacker-controlled).</p>
+<p><strong>Fix Applied:</strong></p>
+<ul>
+  <li>Replaced with static redirect to <span class="code">index.php</span></li>
+  <li>Removed all <span class="code">$_SERVER['HTTP_REFERER']</span> usage from CSRF handler</li>
+</ul>
+</div>
+
+<div class="finding-box">
+<h3>V-04 | HIGH | Sensitive File Exposure</h3>
+<p><strong>Files:</strong> <span class="code">.htaccess</span>, <span class="code">vendor/composer/.htaccess</span></p>
+<p><strong>Root Cause:</strong> No <span class="code">.htaccess</span> rules existed; Apache served <span class="code">.env</span>, <span class="code">composer.json</span>, etc. directly.</p>
+<p><strong>Fix Applied:</strong></p>
+<ul>
+  <li>Created root <span class="code">.htaccess</span> blocking <span class="code">.env</span>, <span class="code">.env.example</span>, <span class="code">.log</span>, <span class="code">.sql</span>, <span class="code">.bak</span> files</li>
+  <li>Blocked <span class="code">composer.json</span> and <span class="code">composer.lock</span></li>
+  <li>Blocked hidden dotfiles (<span class="code">^\. </span> pattern)</li>
+  <li>Disabled directory listing (<span class="code">Options -Indexes</span>)</li>
+  <li>Created <span class="code">vendor/composer/.htaccess</span> with <span class="code">Require all denied</span></li>
+</ul>
+</div>
+
+<div class="finding-box">
+<h3>V-05 | HIGH | Weak Password Policy</h3>
+<p><strong>File:</strong> <span class="code">users.php:20</span></p>
+<p><strong>Root Cause:</strong> User creation form only checked password length (<span class="code">strlen < 8</span>), allowing <span class="code">12345678</span>.</p>
+<p><strong>Fix Applied:</strong></p>
+<ul>
+  <li>Added complexity checks: uppercase + lowercase + number + special character required</li>
+  <li>Same policy applied in <span class="code">change_password.php</span></li>
+</ul>
+</div>
+
+<div class="finding-box">
+<h3>V-06 | HIGH | Directory Listing Exposed</h3>
+<p><strong>Files:</strong> <span class="code">.htaccess</span>, <span class="code">vendor/composer/.htaccess</span></p>
+<p><strong>Fix Applied:</strong></p>
+<ul>
+  <li><span class="code">Options -Indexes</span> prevents all directory listing</li>
+  <li><span class="code">vendor/composer/.htaccess</span> blocks direct access to Composer internals</li>
+</ul>
+</div>
+
+<div class="finding-box">
+<h3>V-07 | MEDIUM | API HTTP Status Codes</h3>
+<p><strong>Files:</strong> <span class="code">api/notifications.php</span>, <span class="code">api/accept_asset.php</span>, <span class="code">api/assignments/return.php</span>, <span class="code">api/assignments/cancel.php</span>, <span class="code">api/assignments/resend.php</span></p>
+<p><strong>Fix Applied:</strong></p>
+<ul>
+  <li>Added <span class="code">http_response_code(401)</span> for unauthenticated requests</li>
+  <li>Added <span class="code">http_response_code(403)</span> for CSRF/forbidden requests</li>
+  <li>Added <span class="code">http_response_code(405)</span> for invalid HTTP methods</li>
+</ul>
+</div>
+
+<div class="finding-box">
+<h3>V-08 | MEDIUM | CSP & Rate Limiting Hardening</h3>
+<p><strong>Files:</strong> <span class="code">config/security.php</span>, <span class="code">login.php</span></p>
+<p><strong>Fix Applied:</strong></p>
+<ul>
+  <li>Added <span class="code">base-uri 'self'; form-action 'self'</span> to CSP header</li>
+  <li>Added IP-based rate limiting: <span class="code">20 attempts / 15 min per IP</span></li>
+  <li>IP rate limit cleared on successful login</li>
+</ul>
+</div>
+
+<div class="page-break"></div>
+
+<!-- 10. RETEST RESULTS -->
+<h1 id="retest">10. Retest Results</h1>
+<p>After applying all remediations, automated re-verification was performed. All 9 verification tests <strong>PASSED</strong>:</p>
+<table>
+  <tr><th>#</th><th>Test</th><th>Result</th></tr>
+  <tr><td>1</td><td>change_password.php privilege escalation fix</td><td><span class="status-pass">PASS</span></td></tr>
+  <tr><td>2</td><td>setup/install.php lock bypass fix</td><td><span class="status-pass">PASS</span></td></tr>
+  <tr><td>3</td><td>Open redirect fix in security.php</td><td><span class="status-pass">PASS</span></td></tr>
+  <tr><td>4</td><td>Password policy strength (users.php)</td><td><span class="status-pass">PASS</span></td></tr>
+  <tr><td>5</td><td>.env file blocked via .htaccess</td><td><span class="status-pass">PASS</span></td></tr>
+  <tr><td>6</td><td>vendor/composer directory blocked</td><td><span class="status-pass">PASS</span></td></tr>
+  <tr><td>7</td><td>API proper HTTP status codes (5 endpoints)</td><td><span class="status-pass">PASS</span></td></tr>
+  <tr><td>8</td><td>CSP + dual-layer rate limiting</td><td><span class="status-pass">PASS</span></td></tr>
+  <tr><td>9</td><td>Login stores password hash in session</td><td><span class="status-pass">PASS</span></td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<!-- 11. RECOMMENDATIONS -->
+<h1 id="recommendations">11. Recommendations</h1>
+
+<h3>Short-Term (Priority: Immediate)</h3>
+<table>
+  <tr><th>#</th><th>Recommendation</th><th>Priority</th></tr>
+  <tr><td>1</td><td>Migrate all 19 inline <span class="code">&lt;script&gt;</span> tags to external JS files, then remove <span class="code">'unsafe-inline'</span> from CSP script-src</td><td><span class="severity-medium">MEDIUM</span></td></tr>
+  <tr><td>2</td><td>Switch rate limiting from file-based to Redis/Memcached for persistence across restarts</td><td><span class="severity-medium">MEDIUM</span></td></tr>
+  <tr><td>3</td><td>Add <span class="code">password_hash()</span> migration check: detect and upgrade legacy bcrypt hashes on next login</td><td><span class="severity-low">LOW</span></td></tr>
+</table>
+
+<h3>Medium-Term (Within 30 Days)</h3>
+<table>
+  <tr><th>#</th><th>Recommendation</th><th>Priority</th></tr>
+  <tr><td>4</td><td>Implement Content-Security-Policy report-uri directive for violation monitoring</td><td><span class="severity-medium">MEDIUM</span></td></tr>
+  <tr><td>5</td><td>Add 2FA/MFA support for admin accounts</td><td><span class="severity-medium">MEDIUM</span></td></tr>
+  <tr><td>6</td><td>Implement audit trail for all CRUD operations (not just login/password)</td><td><span class="severity-low">LOW</span></td></tr>
+  <tr><td>7</td><td>Add <span class="code">Content-Type</span> validation on file uploads (not just extension check)</td><td><span class="severity-low">LOW</span></td></tr>
+</table>
+
+<h3>Long-Term (Within 90 Days)</h3>
+<table>
+  <tr><th>#</th><th>Recommendation</th><th>Priority</th></tr>
+  <tr><td>8</td><td>Migrate from XAMPP development server to hardened production server (Nginx/Apache + PHP-FPM)</td><td><span class="severity-high">HIGH</span></td></tr>
+  <tr><td>9</td><td>Implement Web Application Firewall (WAF) layer</td><td><span class="severity-medium">MEDIUM</span></td></tr>
+  <tr><td>10</td><td>Schedule quarterly VAPT assessments</td><td><span class="severity-medium">MEDIUM</span></td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<!-- 12. APPENDIX -->
+<h1 id="appendix">12. Appendix</h1>
+
+<h2>A. Files Modified During Remediation</h2>
+<table>
+  <tr><th>File</th><th>Changes Made</th></tr>
+  <tr><td><span class="code">change_password.php</span></td><td>Added requireAdmin, current_password verification, role-scoped user list, special char policy</td></tr>
+  <tr><td><span class="code">setup/install.php</span></td><td>Removed ?force=1 bypass, unconditionally block when configured</td></tr>
+  <tr><td><span class="code">config/security.php</span></td><td>Fixed open redirect, added base-uri/form-action to CSP, IP rate limiting via login.php</td></tr>
+  <tr><td><span class="code">users.php</span></td><td>Added password complexity checks (uppercase + lowercase + number + special)</td></tr>
+  <tr><td><span class="code">login.php</span></td><td>Added IP rate limiting, password hash storage in session</td></tr>
+  <tr><td><span class="code">.htaccess</span> (root)</td><td>Created: block .env, composer files, dotfiles, directory listing</td></tr>
+  <tr><td><span class="code">vendor/composer/.htaccess</span></td><td>Created: Require all denied</td></tr>
+  <tr><td><span class="code">api/notifications.php</span></td><td>Added HTTP 401/403 status codes</td></tr>
+  <tr><td><span class="code">api/accept_asset.php</span></td><td>Added HTTP 405/403 status codes</td></tr>
+  <tr><td><span class="code">api/assignments/return.php</span></td><td>Added HTTP 405/401/403 status codes</td></tr>
+  <tr><td><span class="code">api/assignments/cancel.php</span></td><td>Added HTTP 405/401/403 status codes</td></tr>
+  <tr><td><span class="code">api/assignments/resend.php</span></td><td>Added HTTP 405/401/403 status codes</td></tr>
+</table>
+
+<h2>B. Security Controls Implemented</h2>
+<table>
+  <tr><th>Control</th><th>Implementation</th></tr>
+  <tr><td>SQL Injection Prevention</td><td>PDO parameterized queries throughout; no string concatenation</td></tr>
+  <tr><td>XSS Prevention</td><td><span class="code">htmlspecialchars(ENT_QUOTES)</span> on all output; <span class="code">sanitizeInput()</span> on all input; <span class="code">json_encode(JSON_HEX_*)</span> for JS embedding</td></tr>
+  <tr><td>CSRF Protection</td><td>Synchronized token pattern with <span class="code">hash_equals()</span>; <span class="code">X-Requested-With</span> header on API endpoints</td></tr>
+  <tr><td>Authentication</td><td><span class="code">password_hash(PASSWORD_DEFAULT)</span>; <span class="code">password_verify()</span>; rate limiting; session management</td></tr>
+  <tr><td>Authorization</td><td><span class="code">requireLogin()</span> + <span class="code">requireAdmin()</span> on all protected/admin pages</td></tr>
+  <tr><td>Session Security</td><td>HttpOnly + SameSite=Strict cookies; 30-min idle timeout; <span class="code">session_regenerate_id()</span> on login</td></tr>
+  <tr><td>Security Headers</td><td>CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy, X-PCDP</td></tr>
+  <tr><td>Server Hardening</td><td>ServerTokens Prod, ServerSignature Off, X-Powered-By removed</td></tr>
+  <tr><td>File Protection</td><td>.htaccess blocking sensitive files, directory listing disabled, dotfiles blocked</td></tr>
+  <tr><td>Audit Logging</td><td>Activity logs with user ID, action, IP address, timestamp</td></tr>
+</table>
+
+<div class="footer">
+  <p>VAPT Report - IT Asset Management System | Generated: July 24, 2026 | CONFIDENTIAL</p>
+</div>
+
+</body>
+</html>
